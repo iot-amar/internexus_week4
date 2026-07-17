@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Commerce Secure Auth Portal</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: rgba(17, 24, 39, 0.7);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --primary: #8b5cf6;
+      --primary-hover: #7c3aed;
+      --secondary: #10b981;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --font-sans: 'Inter', sans-serif;
+      --font-mono: 'Fira Code', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+      background-attachment: fixed;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 2rem 1rem 1rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      background: linear-gradient(to right, #a78bfa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.75rem 0.5rem;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+    }
+
+    .btn {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Alert Boxes */
+    .alert {
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .alert-success {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+    }
+
+    /* User Profile Dashboard */
+    .profile-card {
+      display: none;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1rem;
+    }
+
+    .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .profile-info h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .profile-info p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      border-radius: 20px;
+      background: rgba(139, 92, 246, 0.2);
+      color: #c084fc;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      margin-top: 0.25rem;
+    }
+
+    .data-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 0.95rem;
+    }
+
+    .data-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    /* Right Side Panel: Debugger & Prefills */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .debug-console {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .debug-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .debug-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      background: #1f2937;
+      color: var(--text-main);
+    }
+
+    .status-2xx { color: var(--secondary); background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .status-4xx { color: var(--warning); background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); }
+    .status-5xx { color: var(--error); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); }
+
+    pre {
+      flex: 1;
+      width: 100%;
+      background: #040711;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #34d399;
+      overflow-x: auto;
+      max-height: 350px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Mock Users Panel */
+    .mock-users-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mock-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .mock-item {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-color 0.2s;
+    }
+
+    .mock-item:hover {
+      border-color: var(--primary);
+    }
+
+    .mock-info p:first-child {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .mock-info p:last-child {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .prefill-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .mini-btn {
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      color: #c084fc;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .mini-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      background: rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Secure E-Commerce Authentication Portal</h1>
+    <p>Secure session management, input validation, rate limiting, and brute-force protection</p>
+  </header>
+
+  <main>
+    <!-- Left Side: Interactive Portal Form -->
+    <div class="left-panel">
+      <!-- Register/Login Card -->
+      <div class="card" id="auth-box">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+          <button class="tab-btn" onclick="switchTab('register')">Register</button>
+        </div>
+
+        <div id="form-alert" class="alert alert-error"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" required placeholder="name@domain.com">
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="btn">Sign In to Account</button>
+        </form>
+
+        <!-- Register Form (Hidden by default) -->
+        <form id="register-form" onsubmit="handleRegister(event)" style="display: none;">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" required placeholder="Jane Doe">
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" required placeholder="jane@example.com">
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" required placeholder="Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special">
+          </div>
+          <button type="submit" class="btn">Create Secure Account</button>
+        </form>
+      </div>
+
+      <!-- User Profile Dashboard (Hidden by default) -->
+      <div class="card profile-card" id="profile-box">
+        <div class="profile-header">
+          <div class="avatar" id="profile-avatar">U</div>
+          <div class="profile-info">
+            <h3 id="profile-name">User Full Name</h3>
+            <span class="badge" id="profile-role">Role</span>
+          </div>
+        </div>
+
+        <div id="profile-alert" class="alert alert-success"></div>
+
+        <div class="data-row">
+          <span>Email Address</span>
+          <span id="profile-email">email@domain.com</span>
+        </div>
+        <div class="data-row">
+          <span>Account ID</span>
+          <span id="profile-id" style="font-family: var(--font-mono); font-size: 0.85rem;">60b50...</span>
+        </div>
+        <div class="data-row">
+          <span>Joined On</span>
+          <span id="profile-date">July 16, 2026</span>
+        </div>
+
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+          <button class="btn btn-secondary" onclick="fetchProfile()">Verify Auth Token</button>
+          <button class="btn" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #fca5a5;" onclick="handleLogout()">Sign Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side: API Console & Test Users -->
+    <div class="right-panel">
+      <!-- Mock Data Prefill Card -->
+      <div class="card mock-users-card">
+        <h3>
+          <span>Test User Accounts</span>
+          <span style="font-size: 0.8rem; background: rgba(139, 92, 246, 0.2); padding: 0.2rem 0.6rem; border-radius: 20px; border: 1px solid rgba(139, 92, 246, 0.3); color: #c084fc;">DB Users: <span id="db-user-count">0</span></span>
+        </h3>
+        <div class="mock-list" id="mock-users-container">
+          <!-- Populated by JS -->
+          <div style="color: var(--text-muted); font-size: 0.85rem; text-align: center;">Fetching test accounts...</div>
+        </div>
+      </div>
+
+      <!-- Live API Response console -->
+      <div class="card debug-console">
+        <div class="debug-header">
+          <div class="debug-title">Live Server Response Log</div>
+          <span id="response-status" class="status-badge">No API Requests</span>
+        </div>
+        <pre id="response-body">Perform a Login, Registration, or Profile verification on the left panel to log the JSON payload response here in real-time...</pre>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>Built with Express.js, MongoDB, Helmet, Express-Rate-Limit, and Mongoose connection pools.</p>
+  </footer>
+
+  <script>
+    let activeTab = 'login';
+    let mockUsers = [];
+
+    // Load mock users from server users.json
+    async function loadMockUsers() {
+      try {
+        const res = await fetch('/users.json');
+        if (res.ok) {
+          mockUsers = await res.json();
+          renderMockUsers();
+        }
+      } catch (err) {
+        console.error('Could not load users.json:', err);
+      }
+    }
+
+    // Fetch the live total count of registered users in the database
+    async function loadUserCount() {
+      try {
+        const res = await fetch('/api/auth/count');
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('db-user-count').textContent = data.count;
+        }
+      } catch (err) {
+        console.error('Could not load user count:', err);
+      }
+    }
+
+    function renderMockUsers() {
+      const container = document.getElementById('mock-users-container');
+      if (mockUsers.length === 0) {
+        container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center;">No test users found in root directory.</div>`;
+        return;
+      }
+
+      container.innerHTML = mockUsers.map((user, idx) => `
+        <div class="mock-item">
+          <div class="mock-info">
+            <p>${user.name}</p>
+            <p>${user.email}</p>
+          </div>
+          <div class="prefill-buttons">
+            <button class="mini-btn" onclick="prefill('${user.email}', '${user.password}', 'login')">Login</button>
+            <button class="mini-btn" onclick="prefill('${user.email}', '${user.password}', 'register', '${user.name}')">Reg</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function prefill(email, password, mode, name = '') {
+      switchTab(mode);
+      if (mode === 'login') {
+        document.getElementById('login-email').value = email;
+        document.getElementById('login-password').value = password;
+      } else {
+        document.getElementById('reg-name').value = name;
+        document.getElementById('reg-email').value = email;
+        document.getElementById('reg-password').value = password;
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const tabs = document.querySelectorAll('.tab-btn');
+      const alert = document.getElementById('form-alert');
+      
+      alert.style.display = 'none';
+
+      if (tab === 'login') {
+        loginForm.style.display = 'block';
+        regForm.style.display = 'none';
+        tabs[0].classList.add('active');
+        tabs[1].classList.remove('active');
+      } else {
+        loginForm.style.display = 'none';
+        regForm.style.display = 'block';
+        tabs[0].classList.remove('active');
+        tabs[1].classList.add('active');
+      }
+    }
+
+    // Helper to print debug info
+    function logResponse(status, body) {
+      const statusBadge = document.getElementById('response-status');
+      const bodyPre = document.getElementById('response-body');
+
+      statusBadge.textContent = `HTTP ${status}`;
+      statusBadge.className = 'status-badge';
+
+      if (status >= 200 && status < 300) {
+        statusBadge.classList.add('status-2xx');
+      } else if (status >= 400 && status < 500) {
+        statusBadge.classList.add('status-4xx');
+      } else {
+        statusBadge.classList.add('status-5xx');
+      }
+
+      bodyPre.textContent = JSON.stringify(body, null, 2);
+    }
+
+    // Clear alert message
+    function showAlert(elementId, type, message) {
+      const alert = document.getElementById(elementId);
+      alert.textContent = message;
+      alert.className = `alert alert-${type}`;
+      alert.style.display = 'block';
+    }
+
+    // Handle Login API Request
+    async function handleLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const alert = document.getElementById('form-alert');
+      alert.style.display = 'none';
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+        logResponse(response.status, data);
+
+        if (response.ok) {
+          localStorage.setItem('auth_token', data.token);
+          showDashboard(data.user);
+        } else {
+          // Display validation error or account locking error
+          const errMsg = data.error || (data.errors ? data.errors.map(e => e.message).join(', ') : 'Login failed');
+          showAlert('form-alert', 'error', errMsg);
+        }
+      } catch (err) {
+        logResponse(500, { error: err.message });
+        showAlert('form-alert', 'error', 'Unable to reach the server. Make sure it is running.');
+      }
+    }
+
+    // Handle Register API Request
+    async function handleRegister(event) {
+      event.preventDefault();
+      const name = document.getElementById('reg-name').value;
+      const email = document.getElementById('reg-email').value;
+      const password = document.getElementById('reg-password').value;
+      const alert = document.getElementById('form-alert');
+      alert.style.display = 'none';
+
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+
+        const data = await response.json();
+        logResponse(response.status, data);
+
+        if (response.ok) {
+          localStorage.setItem('auth_token', data.token);
+          showAlert('form-alert', 'success', 'Registration successful! Transitioning to session...');
+          loadUserCount(); // Dynamically update count on successful registration
+          setTimeout(() => {
+            showDashboard(data.user);
+          }, 1500);
+        } else {
+          // Display specific validator messages (like weak password strength)
+          const errMsg = data.error || (data.errors ? data.errors.map(e => `${e.field}: ${e.message}`).join(' | ') : 'Registration failed');
+          showAlert('form-alert', 'error', errMsg);
+        }
+      } catch (err) {
+        logResponse(500, { error: err.message });
+        showAlert('form-alert', 'error', 'Unable to reach the server.');
+      }
+    }
+
+    // Transition UI to Logged-in Dashboard
+    function showDashboard(user) {
+      document.getElementById('auth-box').style.display = 'none';
+      const profileBox = document.getElementById('profile-box');
+      profileBox.style.display = 'block';
+
+      document.getElementById('profile-avatar').textContent = user.name.charAt(0).toUpperCase();
+      document.getElementById('profile-name').textContent = user.name;
+      document.getElementById('profile-role').textContent = user.role;
+      document.getElementById('profile-email').textContent = user.email;
+      document.getElementById('profile-id').textContent = user.id;
+      
+      const date = user.createdAt ? new Date(user.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('profile-date').textContent = date;
+
+      showAlert('profile-alert', 'success', `Session initialized successfully! JWT stored statelessly in localStorage.`);
+    }
+
+    // Verify session token by hitting the protected /profile route
+    async function fetchProfile() {
+      const token = localStorage.getItem('auth_token');
+      const alert = document.getElementById('profile-alert');
+      alert.style.display = 'none';
+
+      if (!token) {
+        showAlert('profile-alert', 'error', 'No active session token found.');
+        handleLogout();
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/auth/profile', {
+          method: 'GET',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const data = await response.json();
+        logResponse(response.status, data);
+
+        if (response.ok) {
+          showAlert('profile-alert', 'success', `Auth Token is VALID. Profile details retrieved from database.`);
+        } else {
+          showAlert('profile-alert', 'error', `Session Expired/Invalid: ${data.error || 'Authentication Failed'}`);
+          setTimeout(() => handleLogout(), 2000);
+        }
+      } catch (err) {
+        logResponse(500, { error: err.message });
+        showAlert('profile-alert', 'error', 'Unable to connect to backend.');
+      }
+    }
+
+    // Sign out (clear credentials and return to login form)
+    function handleLogout() {
+      localStorage.removeItem('auth_token');
+      document.getElementById('profile-box').style.display = 'none';
+      document.getElementById('auth-box').style.display = 'block';
+      switchTab('login');
+      
+      // Reset forms
+      document.getElementById('login-form').reset();
+      document.getElementById('register-form').reset();
+    }
+
+    // On Load: check if token already exists to auto-log in, and fetch mock accounts list
+    window.onload = async () => {
+      loadMockUsers();
+      loadUserCount(); // Fetch live database count
+      const token = localStorage.getItem('auth_token');
+      if (token) {
+        // Automatically try to resolve profile with stored token
+        try {
+          const response = await fetch('/api/auth/profile', {
+            method: 'GET',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await response.json();
+          if (response.ok) {
+            showDashboard(data.user);
+            logResponse(200, { message: "Auto-login from existing localStorage token succeeded", user: data.user });
+          } else {
+            localStorage.removeItem('auth_token');
+            logResponse(response.status, data);
+          }
+        } catch (e) {
+          localStorage.removeItem('auth_token');
+        }
+      }
+    };
+  </script>
+</body>
+</html>

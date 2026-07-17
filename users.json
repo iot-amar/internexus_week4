@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Aarav Sharma",
+    "email": "aarav.sharma@example.com",
+    "password": "AaravPassword123!"
+  },
+  {
+    "name": "Priya Patel",
+    "email": "priya.patel@example.com",
+    "password": "PriyaPassword99!"
+  },
+  {
+    "name": "Vikram Singh",
+    "email": "vikram.singh@example.com",
+    "password": "VikramSecurePass#1"
+  }
+]
